@@ -19,7 +19,7 @@ app.disable('x-powered-by')
 const PORT: string | number = process.env.PORT ?? 4000
 
 const sequelize = new Sequelize(
-  `mysql://${process.env.DB_USER}:${process.env.DB_PASSWORD}@localhost:3306/${process.env.DB_NAME}`
+  `mysql://${process.env.DB_USER}:${process.env.DB_PASSWORD}@${process.env.DB_HOST ?? 'localhost'}:3306/${process.env.DB_NAME}`
 )
 
 // const sequelize = new Sequelize(
