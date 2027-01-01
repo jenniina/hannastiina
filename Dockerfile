@@ -19,6 +19,8 @@ FROM node:22.24.0-alpine AS runtime
 ENV NODE_ENV=production
 ENV PORT=4000
 
+RUN apk add --no-cache openssh-client bash netcat-openbsd
+
 WORKDIR /app/Hannastiina_Node
 
 COPY Hannastiina_Node/package*.json ./
@@ -26,6 +28,11 @@ RUN npm ci --omit=dev
 
 COPY --from=build /app/Hannastiina_Node/build ./build
 
+COPY xetnet_known_hosts /etc/ssh/xetnet_known_hosts
+COPY docker-start.sh /app/docker-start.sh
+
+RUN chmod +x /app/docker-start.sh
+
 EXPOSE 4000
 
-CMD ["node", "build/app.js"]
+CMD ["/bin/bash", "/app/docker-start.sh"]
