@@ -3,7 +3,7 @@ import cors from 'cors'
 import routes from './routes'
 import path from 'path'
 import fs from 'fs'
-import { Sequelize } from 'sequelize'
+import sequelize from './config/database'
 import './models/palvelu'
 import './models/jarjestys'
 import './models/associations'
@@ -17,27 +17,6 @@ const app: Express = express()
 app.disable('x-powered-by')
 
 const PORT: string | number = process.env.PORT ?? 4000
-
-const sequelize = new Sequelize(
-  `mysql://${process.env.DB_USER}:${process.env.DB_PASSWORD}@${process.env.DB_HOST ?? 'localhost'}:3306/${process.env.DB_NAME}`
-)
-
-// const sequelize = new Sequelize(
-//   process.env.DB_NAME ?? '',
-//   process.env.DB_USER ?? '',
-//   process.env.DB_PASSWORD ?? '',
-//   {
-//     host: process.env.DB_HOST,
-//     dialect: 'mysql',
-//     pool: {
-//       max: 5,
-//       min: 0,
-//       acquire: 30000,
-//       idle: 10000,
-//     },
-//     logging: true, // true for debugging
-//   }
-// )
 
 let databaseReady = false
 
@@ -86,6 +65,13 @@ const connectToDatabase = async (): Promise<void> => {
 
   while (!databaseReady) {
     try {
+      console.log('Attempting database connection', {
+        host: process.env.DB_HOST,
+        port: process.env.DB_PORT ?? 3306,
+        database: process.env.DB_NAME,
+        usernameConfigured: Boolean(process.env.DB_USER),
+        passwordConfigured: Boolean(process.env.DB_PASSWORD),
+      })
       await sequelize.authenticate()
       console.log('Connection has been established successfully.')
       const forceSync = process.env.DB_SYNC_FORCE === 'true'
