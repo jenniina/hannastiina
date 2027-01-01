@@ -32,6 +32,17 @@ chmod 600 "$KEY_FILE"
 
 echo "Establishing SSH tunnel to XetNET..."
 
+
+
+node -e 'fetch("https://api4.ipify.org", {
+  signal: AbortSignal.timeout(10000)
+})
+.then(r => r.text())
+.then(ip => console.log("Outgoing public IP:", ip))
+.catch(err => console.error("Internet connectivity failed:", err.message))'
+
+
+
 ssh -N -T \
   -i "$KEY_FILE" \
   -o IdentitiesOnly=yes \
