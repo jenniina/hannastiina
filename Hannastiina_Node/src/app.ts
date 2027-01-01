@@ -72,6 +72,15 @@ const connectToDatabase = async (): Promise<void> => {
         usernameConfigured: Boolean(process.env.DB_USER),
         passwordConfigured: Boolean(process.env.DB_PASSWORD),
       })
+      try {
+        const response = await fetch('https://api4.ipify.org', {
+          signal: AbortSignal.timeout(10000),
+        })
+
+        console.log('Outgoing public IP:', await response.text())
+      } catch (error) {
+        console.error('Internet connectivity test failed:', error)
+      }
       await sequelize.authenticate()
       console.log('Connection has been established successfully.')
       const forceSync = process.env.DB_SYNC_FORCE === 'true'
